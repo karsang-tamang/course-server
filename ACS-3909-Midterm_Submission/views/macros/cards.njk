@@ -1,0 +1,9 @@
+{% macro playerCard(player) %}
+  <div class="player-card">
+    <img src="{{ player.image }}" alt="{{ player.name }}">
+    <h3>{{ player.name }} {% if player.number %}(#{{ player.number }}){% endif %}</h3>
+    <p><strong>Position:</strong> {{ player.position }}</p>
+    <p><strong>Nationality:</strong> {{ player.nationality }}</p>
+    <a href="/player/{{ player.id }}">View Profile</a>
+  </div>
+{% endmacro %}

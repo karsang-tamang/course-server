@@ -1,0 +1,18 @@
+<header>
+  <h1>Real Madrid</h1>
+  <nav>
+    <a href="/" {% if activePage == "home" %}class="active"{% endif %}>Home</a>
+    <a href="/players" {% if activePage == "players" %}class="active"{% endif %}>Players</a>
+    <a href="/manager" {% if activePage == "manager" %}class="active"{% endif %}>Manager</a>
+    <a href="/stadium" {% if activePage == "stadium" %}class="active"{% endif %}>Stadium</a>
+    <a href="/history" {% if activePage == "history" %}class="active"{% endif %}>History</a>
+
+    <div class="nav-auth">
+      {% if currentUser %}
+        <a href="/account" class="{{ 'active' if activePage == 'account' }}">{{ currentUser.username }} ({{ currentUser.group }})</a>
+      {% else %}
+        <a href="/login" class="btn-login {{ 'active' if activePage == 'login' }}">Login</a>
+      {% endif %}
+    </div>
+  </nav>
+</header>

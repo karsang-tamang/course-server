@@ -1,0 +1,44 @@
+{% extends "base.njk" %}
+
+{% block title %}Stadium | Real Madrid{% endblock %}
+
+{% block content %}
+  <div class="page-layout-sidebar">
+    <aside class="sidebar-card">
+      <h2>Venue Facts</h2>
+      <ul class="sidebar-meta-list">
+        <li><strong>Location:</strong> {{ stadium.location }}</li>
+        <li><strong>Opened:</strong> {{ stadium.opened }}</li>
+        <li><strong>Capacity:</strong> {{ stadium.capacity }}</li>
+        <li><strong>Pitch:</strong> {{ stadium.pitchType }}</li>
+      </ul>
+    </aside>
+
+    <section class="profile-card">
+      <div class="profile-top">
+        <div class="profile-details">
+          <h2>{{ stadium.name }}</h2>
+          <p><strong>Location:</strong> {{ stadium.location }}</p>
+          <p><strong>Opened:</strong> {{ stadium.opened }}</p>
+          <p><strong>Capacity:</strong> {{ stadium.capacity }}</p>
+          <p><strong>Owner:</strong> {{ stadium.owner }}</p>
+          <p><strong>Pitch Type:</strong> {{ stadium.pitchType }}</p>
+        </div>
+
+        <div class="profile-image-container">
+          <img src="{{ stadium.image }}" alt="{{ stadium.name }}">
+        </div>
+      </div>
+
+      <h3>About the Stadium</h3>
+      <p>{{ stadium.about }}</p>
+
+      <h3>Key Features & Innovations</h3>
+      <ul class="manager-honours">
+        {% for feature in stadium.features %}
+          <li>{{ feature.icon }} {{ feature.label }}</li>
+        {% endfor %}
+      </ul>
+    </section>
+  </div>
+{% endblock %}

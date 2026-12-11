@@ -1,0 +1,43 @@
+{% extends "base.njk" %}
+
+{% block title %}History | Real Madrid{% endblock %}
+
+{% block content %}
+  <div class="page-layout-sidebar">
+    <aside class="sidebar-card">
+      <h2>Club Milestones</h2>
+      <ul class="sidebar-meta-list">
+        <li><strong>Founded:</strong> {{ history.founded }}</li>
+        <li><strong>Nicknames:</strong> {{ history.nickname }}</li>
+        <li><strong>First President:</strong> {{ history.firstPresident }}</li>
+      </ul>
+    </aside>
+
+    <section class="profile-card">
+      <div class="profile-top">
+        <div class="profile-details">
+          <h2>{{ history.title }}</h2>
+          <p><strong>Founded:</strong> {{ history.founded }}</p>
+          <p><strong>Nickname:</strong> {{ history.nickname }}</p>
+          <p><strong>First President:</strong> {{ history.firstPresident }}</p>
+          <p><strong>FIFA Club of the Century:</strong> {{ history.clubOfCentury }}</p>
+        </div>
+      </div>
+
+      <h3>The Legacy of Los Blancos</h3>
+      <p>{{ history.legacy }}</p>
+
+      <h3>Trophies & Major Honours</h3>
+      <div class="trophy-grid">
+        {% for trophy in history.trophies %}
+          <a href="/trophy/{{ trophy.slug }}" class="trophy-card trophy-card-link">
+            <img src="{{ trophy.image }}" alt="{{ trophy.name }} Trophy">
+            <h4>{{ trophy.name }}</h4>
+            <span class="trophy-count">{{ trophy.count }}</span>
+            <div class="field-hint">View winning history →</div>
+          </a>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.njk" %}
+
+{% block title %}{{ statusCode }} | Real Madrid Hub{% endblock %}
+
+{% block content %}
+  <h1>{{ statusCode }}</h1>
+  <h2>{{ heading }}</h2>
+  <p>{{ message }}</p>
+  {% if detail %}
+    <p>{{ detail }}</p>
+  {% endif %}
+  <a href="/">← Return to Home</a>
+{% endblock %}

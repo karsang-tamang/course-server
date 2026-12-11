@@ -1,0 +1,65 @@
+{% extends "base.njk" %}
+
+{% block title %}{{ player.name }} | Real Madrid{% endblock %}
+
+{% block content %}
+  <p><a href="/players">← Back to Squad</a></p>
+
+  <div class="page-layout-sidebar">
+    <aside class="sidebar-card">
+      <h2>Player Quick Info</h2>
+      <ul class="sidebar-meta-list">
+        {% if player.number %}
+          <li><strong>Shirt Number:</strong> #{{ player.number }}</li>
+        {% endif %}
+        {% if player.position %}
+          <li><strong>Position:</strong> {{ player.position }}</li>
+        {% endif %}
+        {% if player.nationality %}
+          <li><strong>Nationality:</strong> {{ player.nationality }}</li>
+        {% endif %}
+        {% if player.age %}
+          <li><strong>Age:</strong> {{ player.age }}</li>
+        {% endif %}
+        {% if player.height %}
+          <li><strong>Height:</strong> {{ player.height }}</li>
+        {% endif %}
+      </ul>
+
+      {% include "partials/recent-players.njk" %}
+    </aside>
+
+    <section class="profile-card">
+      <div class="profile-top">
+        <div class="profile-details">
+          <h2>{{ player.name }}</h2>
+          {% if player.number %}
+            <p><strong>Number:</strong> #{{ player.number }}</p>
+          {% endif %}
+          {% if player.nationality %}
+            <p><strong>Nationality:</strong> {{ player.nationality }}</p>
+          {% endif %}
+          {% if player.position %}
+            <p><strong>Position:</strong> {{ player.position }}</p>
+          {% endif %}
+          {% if player.age %}
+            <p><strong>Age:</strong> {{ player.age }}</p>
+          {% endif %}
+          {% if player.height %}
+            <p><strong>Height:</strong> {{ player.height }}</p>
+          {% endif %}
+        </div>
+
+        <div class="profile-image-container">
+          <img
+            src="{{ player.image or ('/images/' + player.id + '.jpeg') }}"
+            alt="{{ player.name }}"
+          >
+        </div>
+      </div>
+
+      <h3>Biography</h3>
+      <p>{{ player.description or ("Real Madrid squad profile for " + player.name + ".") }}</p>
+    </section>
+  </div>
+{% endblock %}

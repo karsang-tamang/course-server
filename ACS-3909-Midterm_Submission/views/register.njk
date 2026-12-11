@@ -1,0 +1,120 @@
+{% extends "base.njk" %}
+
+{% block title %}Sign Up | Real Madrid{% endblock %}
+
+{% block content %}
+<section class="auth-card">
+  <h1>Create a Real Madrid Hub Account</h1>
+  <p class="auth-subtitle">Join the fan community to track your feedback and manage your session.</p>
+
+  {% if errorMessage %}
+    <p class="error-msg">{{ errorMessage }}</p>
+  {% endif %}
+
+  {% if statusMessage %}
+    <p class="success-msg">{{ statusMessage }}</p>
+  {% endif %}
+
+  <form action="/register" method="POST" class="auth-form" autocomplete="off">
+    <div class="form-group">
+      <label for="username">Username</label>
+      <input
+        type="text"
+        id="username"
+        name="username"
+        value="{{ formUsername or '' }}"
+        data-server-value="{{ formUsername or '' }}"
+        placeholder="Choose a club handle"
+        autocomplete="off"
+        required
+      >
+      <span class="field-hint">3–40 characters: letters, numbers, underscores, or hyphens.</span>
+    </div>
+
+    <div class="form-group">
+      <label for="password">Password</label>
+      <div class="password-field">
+        <input
+          type="password"
+          id="password"
+          name="password"
+          placeholder="Create a secret passcode"
+          autocomplete="new-password"
+          required
+        >
+        <button type="button" id="togglePassword" class="toggle-password-btn" aria-pressed="false">
+          Show
+        </button>
+      </div>
+      <span class="field-hint">Stored securely using a salted cryptographic hash.</span>
+    </div>
+
+    <div class="form-group">
+      <label for="confirmPassword">Confirm Password</label>
+      <div class="password-field">
+        <input
+          type="password"
+          id="confirmPassword"
+          name="confirmPassword"
+          placeholder="Re-enter your secret passcode"
+          autocomplete="new-password"
+          required
+        >
+        <button type="button" id="toggleConfirmPassword" class="toggle-password-btn" aria-pressed="false">
+          Show
+        </button>
+      </div>
+      <span class="field-hint">Must match the password entered above.</span>
+    </div>
+
+    <div class="form-group">
+      <label for="group">Account Role / Group</label>
+      <select id="group" name="group" autocomplete="off">
+        <option value="fan" {% if (formGroup or 'fan') == 'fan' %}selected{% endif %}>Fan (Standard Member)</option>
+        <option value="contributor" {% if formGroup == 'contributor' %}selected{% endif %}>Contributor</option>
+      </select>
+    </div>
+
+    <button type="submit" class="btn-primary auth-submit">Create Account</button>
+  </form>
+
+  <p class="auth-switch">
+    Already have an account? <a href="/login">Sign in here</a>.
+  </p>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (() => {
+    const usernameInput = document.getElementById("username");
+    const passwordInput = document.getElementById("password");
+    const confirmPasswordInput = document.getElementById("confirmPassword");
+    const togglePasswordBtn = document.getElementById("togglePassword");
+    const toggleConfirmPasswordBtn = document.getElementById("toggleConfirmPassword");
+
+    if (usernameInput && !usernameInput.dataset.serverValue) {
+      usernameInput.value = "";
+    }
+    if (passwordInput) {
+      passwordInput.value = "";
+    }
+    if (confirmPasswordInput) {
+      confirmPasswordInput.value = "";
+    }
+
+    function wireToggle(btn, input) {
+      if (!btn || !input) return;
+      btn.addEventListener("click", () => {
+        const isHidden = input.type === "password";
+        input.type = isHidden ? "text" : "password";
+        btn.textContent = isHidden ? "Hide" : "Show";
+        btn.setAttribute("aria-pressed", String(isHidden));
+      });
+    }
+
+    wireToggle(togglePasswordBtn, passwordInput);
+    wireToggle(toggleConfirmPasswordBtn, confirmPasswordInput);
+  })();
+</script>
+{% endblock %}

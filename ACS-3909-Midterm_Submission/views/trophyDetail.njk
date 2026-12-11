@@ -1,0 +1,68 @@
+{% extends "base.njk" %}
+
+{% block title %}{{ trophy.name }} | Real Madrid{% endblock %}
+
+{% block content %}
+  <p><a href="/history">← Back to Club History</a></p>
+
+  <div class="page-layout-sidebar">
+    <aside class="sidebar-card">
+      <h2>Competition Summary</h2>
+      <div style="text-align: center; margin: 12px 0;">
+        <img src="{{ trophy.image }}" alt="{{ trophy.name }}" style="width: 84px; height: 100px; object-fit: contain;">
+      </div>
+      <ul class="sidebar-meta-list">
+        <li><strong>Competition:</strong> {{ trophy.name }}</li>
+        <li><strong>Total Titles:</strong> {{ trophy.count }}</li>
+        <li><strong>Recorded Wins:</strong> {{ trophy.wins | length }}</li>
+      </ul>
+    </aside>
+
+    <section class="profile-card">
+      <h2>{{ trophy.name }} — {{ trophy.count }}</h2>
+      <p>{{ trophy.summary }}</p>
+
+      {% if trophy.isLeague %}
+        <div class="trophy-table-wrap">
+          <table class="trophy-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Winning Season</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for win in trophy.wins %}
+                <tr>
+                  <td>{{ loop.index }}</td>
+                  <td><strong>{{ win.year }}</strong></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="trophy-table-wrap">
+          <table class="trophy-table">
+            <thead>
+              <tr>
+                <th>Year / Season</th>
+                <th>Opponent / Context</th>
+                <th>Score / Result</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for win in trophy.wins %}
+                <tr>
+                  <td><strong>{{ win.year }}</strong></td>
+                  <td>{{ win.opponent }}</td>
+                  <td>{{ win.scoreOrResult }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% endif %}
+    </section>
+  </div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% if recentPlayers and recentPlayers.length > 0 %}
+  <h3 style="margin-top: 20px;">Recently Viewed</h3>
+  <ul class="sidebar-meta-list">
+    {% for item in recentPlayers %}
+      <li>
+        <a href="/player/{{ item.id }}">#{{ item.number }} {{ item.name }}</a>
+        <div class="field-hint">{{ item.position }}</div>
+      </li>
+    {% endfor %}
+  </ul>
+{% endif %}

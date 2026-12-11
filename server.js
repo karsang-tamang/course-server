@@ -97,7 +97,7 @@ app.get('/api/getName', (req, res) => {
 
 app.get('/api/getImage', (req, res) => {      
   res.set('Access-Control-Allow-Origin', '*');
-  res.sendFile(path.join(__dirname, 'images/emblem.jpeg'));
+  res.sendFile(path.join(__dirname, 'public/images/emblem.jpeg'));
 });
 
 app.get('/test-error', (req, res, next) => {

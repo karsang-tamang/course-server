@@ -1,0 +1,168 @@
+{% extends "base.njk" %}
+
+{% block title %}Players | Real Madrid{% endblock %}
+
+{% block content %}
+  {% set positions = ["Goalkeeper", "Defender", "Midfielder", "Forward"] %}
+
+  <div class="page-layout-sidebar">
+    <aside class="sidebar-card">
+      <h2>Squad Overview</h2>
+      <p><strong>Showing:</strong> <span id="visiblePlayerCount">{{ players | length }}</span> / {{ players | length }}</p>
+
+      <nav class="sidebar-nav" aria-label="Jump to position">
+        {% for pos in positions %}
+          {% set posCount = 0 %}
+          {% for player in players %}
+            {% if player.position == pos %}
+              {% set posCount = posCount + 1 %}
+            {% endif %}
+          {% endfor %}
+          <a href="#pos-{{ pos | lower }}s">
+            <span>{{ pos }}s</span>
+            <span id="count-{{ pos | lower }}">{{ posCount }}</span>
+          </a>
+        {% endfor %}
+      </nav>
+
+      {% include "partials/recent-players.njk" %}
+    </aside>
+
+    <div>
+      <section class="filter-bar">
+        <div class="search-box">
+          <input
+            type="text"
+            id="squadFilterInput"
+            placeholder="Filter squad by name, number, or nationality..."
+            aria-label="Filter squad"
+          >
+          <button type="button" id="clearSquadFilterBtn" class="btn-primary">Reset</button>
+        </div>
+
+        <div class="filter-buttons" role="group" aria-label="Position filters">
+          <button type="button" class="btn-primary filter-pos-btn active" data-position="all">All</button>
+          {% for pos in positions %}
+            <button type="button" class="btn-primary filter-pos-btn" data-position="{{ pos }}">{{ pos }}s</button>
+          {% endfor %}
+        </div>
+      </section>
+
+      <p id="noSquadMatches" class="error-msg" style="display: none;">
+        No squad players match your current filter.
+      </p>
+
+      {% for pos in positions %}
+        <section id="pos-{{ pos | lower }}s" class="position-section" data-position-section="{{ pos }}">
+          <h2>{{ pos }}s</h2>
+          <div class="player-header">
+            <span>#</span>
+            <span>Player Name</span>
+            <span>Nationality</span>
+          </div>
+
+          {% for player in players %}
+            {% if player.position == pos %}
+              <div
+                class="player-row"
+                data-position="{{ player.position }}"
+                data-search="{{ (player.name ~ ' ' ~ player.number ~ ' ' ~ player.nationality ~ ' ' ~ player.position) | lower }}"
+              >
+                <span>{{ player.number }}</span>
+                <a href="/player/{{ player.id }}">{{ player.name }}</a>
+                <span>{{ player.nationality }}</span>
+              </div>
+            {% endif %}
+          {% endfor %}
+        </section>
+      {% endfor %}
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script>
+    (function () {
+      const input = document.getElementById("squadFilterInput");
+      const resetBtn = document.getElementById("clearSquadFilterBtn");
+      const posButtons = document.querySelectorAll(".filter-pos-btn");
+      const rows = Array.from(document.querySelectorAll(".player-row"));
+      const sections = Array.from(document.querySelectorAll(".position-section"));
+      const visibleCountEl = document.getElementById("visiblePlayerCount");
+      const noMatchesEl = document.getElementById("noSquadMatches");
+
+      let selectedPosition = "all";
+
+      function applyFilters() {
+        const query = (input.value || "").trim().toLowerCase();
+        let totalVisible = 0;
+
+        const positionCounts = {
+          Goalkeeper: 0,
+          Defender: 0,
+          Midfielder: 0,
+          Forward: 0
+        };
+
+        rows.forEach((row) => {
+          const rowPos = row.dataset.position;
+          const rowSearch = row.dataset.search || "";
+
+          const matchesPosition = selectedPosition === "all" || rowPos === selectedPosition;
+          const matchesQuery = !query || rowSearch.includes(query);
+          const isVisible = matchesPosition && matchesQuery;
+
+          row.style.display = isVisible ? "grid" : "none";
+          if (isVisible) {
+            totalVisible += 1;
+            if (positionCounts[rowPos] !== undefined) {
+              positionCounts[rowPos] += 1;
+            }
+          }
+        });
+
+        sections.forEach((section) => {
+          const secPos = section.dataset.positionSection;
+          const hasVisibleRows = rows.some(
+            (r) => r.dataset.position === secPos && r.style.display !== "none"
+          );
+          section.style.display = hasVisibleRows ? "block" : "none";
+        });
+
+        Object.keys(positionCounts).forEach((posKey) => {
+          const badge = document.getElementById(`count-${posKey.toLowerCase()}`);
+          if (badge) {
+            badge.textContent = positionCounts[posKey];
+          }
+        });
+
+        if (visibleCountEl) {
+          visibleCountEl.textContent = totalVisible;
+        }
+        if (noMatchesEl) {
+          noMatchesEl.style.display = totalVisible === 0 ? "block" : "none";
+        }
+      }
+
+      posButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectedPosition = btn.dataset.position;
+          posButtons.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          applyFilters();
+        });
+      });
+
+      input.addEventListener("input", applyFilters);
+
+      resetBtn.addEventListener("click", () => {
+        input.value = "";
+        selectedPosition = "all";
+        posButtons.forEach((b) => {
+          b.classList.toggle("active", b.dataset.position === "all");
+        });
+        applyFilters();
+      });
+    })();
+  </script>
+{% endblock %}

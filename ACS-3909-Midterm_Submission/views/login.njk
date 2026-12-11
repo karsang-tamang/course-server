@@ -1,0 +1,84 @@
+{% extends "base.njk" %}
+
+{% block title %}Sign In | Real Madrid{% endblock %}
+
+{% block content %}
+<section class="auth-card">
+  <h1>Sign In to Real Madrid Hub</h1>
+  <p class="auth-subtitle">Access your fan account and manage your active session.</p>
+
+  {% if errorMessage %}
+    <p class="error-msg">{{ errorMessage }}</p>
+  {% endif %}
+
+  {% if statusMessage %}
+    <p class="success-msg">{{ statusMessage }}</p>
+  {% endif %}
+
+  <form action="/login" method="POST" class="auth-form" autocomplete="off">
+    <div class="form-group">
+      <label for="username">Username</label>
+      <input
+        type="text"
+        id="username"
+        name="username"
+        value="{{ formUsername or '' }}"
+        data-server-value="{{ formUsername or '' }}"
+        placeholder="Your club handle or username"
+        autocomplete="off"
+        required
+      >
+      <span class="field-hint">3–40 characters: letters, numbers, underscores, or hyphens.</span>
+    </div>
+
+    <div class="form-group">
+      <label for="password">Password</label>
+      <div class="password-field">
+        <input
+          type="password"
+          id="password"
+          name="password"
+          placeholder="Your secret passcode"
+          autocomplete="new-password"
+          required
+        >
+        <button type="button" id="togglePassword" class="toggle-password-btn" aria-pressed="false">
+          Show
+        </button>
+      </div>
+    </div>
+
+    <button type="submit" class="btn-primary auth-submit">Sign In</button>
+  </form>
+
+  <p class="auth-switch">
+    New to the hub? <a href="/register">Create an account</a>.
+  </p>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (() => {
+    const usernameInput = document.getElementById("username");
+    const passwordInput = document.getElementById("password");
+    const toggleBtn = document.getElementById("togglePassword");
+
+    if (usernameInput && !usernameInput.dataset.serverValue) {
+      usernameInput.value = "";
+    }
+    if (passwordInput) {
+      passwordInput.value = "";
+    }
+
+    if (toggleBtn && passwordInput) {
+      toggleBtn.addEventListener("click", () => {
+        const isHidden = passwordInput.type === "password";
+        passwordInput.type = isHidden ? "text" : "password";
+        toggleBtn.textContent = isHidden ? "Hide" : "Show";
+        toggleBtn.setAttribute("aria-pressed", String(isHidden));
+      });
+    }
+  })();
+</script>
+{% endblock %}

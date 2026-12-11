@@ -1,0 +1,206 @@
+{% extends "base.njk" %}
+
+{% block title %}Fan Wall | Real Madrid{% endblock %}
+
+{% block content %}
+  <div class="page-layout-sidebar">
+    <aside class="sidebar-card">
+      <h2>Community Hub</h2>
+      <ul class="sidebar-meta-list">
+        <li>
+          <strong>Session Status:</strong><br>
+          {% if currentUser %}
+            Signed in as {{ currentUser.username }} ({{ currentUser.group }})
+          {% else %}
+            Guest visitor (<a href="/login">Sign in</a> to link your handle)
+          {% endif %}
+        </li>
+        <li>
+          <strong>Total Comments:</strong>
+          <span id="feedbackCount">{{ feedbacks | length if feedbacks else 0 }}</span>
+        </li>
+        {% if lastSearch %}
+          <li>
+            <strong>Last Player Search:</strong> {{ lastSearch }}
+          </li>
+        {% endif %}
+        <li>
+          <strong>Guidelines:</strong> Keep comments constructive, respectful, and under 1,000 characters.
+        </li>
+      </ul>
+    </aside>
+
+    <div>
+      <section>
+        <h2>Fan Wall</h2>
+        <p>Share your thoughts on Real Madrid, the squad, or matchdays with the community.</p>
+
+        <div id="feedbackAlertArea">
+          {% if submittedUser %}
+            <p class="success-msg">Thank you, {{ submittedUser }}! Your feedback has been submitted.</p>
+          {% endif %}
+
+          {% if errorMessage %}
+            <p class="error-msg">{{ errorMessage }}</p>
+          {% endif %}
+        </div>
+
+        <form id="feedbackForm" action="/submit-feedback" method="POST" class="auth-form" autocomplete="off">
+          {% if currentUser %}
+            <div class="form-group">
+              <label for="accountUsername">Posting As</label>
+              <input
+                type="text"
+                id="accountUsername"
+                value="{{ currentUser.username }} ({{ currentUser.group }})"
+                readonly
+                disabled
+              >
+              <input type="hidden" name="username" id="usernameInput" value="{{ currentUser.username }}">
+              <span class="field-hint">Using your signed-in account name automatically.</span>
+            </div>
+          {% else %}
+            <div class="form-group">
+              <label for="usernameInput">Your Name</label>
+              <input
+                type="text"
+                id="usernameInput"
+                name="username"
+                placeholder="Enter your name or handle"
+                autocomplete="off"
+                required
+              >
+            </div>
+          {% endif %}
+
+          <div class="form-group">
+            <label for="commentInput">Feedback / Message</label>
+            <textarea
+              id="commentInput"
+              name="comment"
+              rows="4"
+              placeholder="Share your thoughts on Real Madrid..."
+              required
+            ></textarea>
+          </div>
+
+          <button type="submit" id="submitFeedbackBtn" class="btn-primary">Submit Feedback</button>
+        </form>
+      </section>
+
+      <section>
+        <h2>Recent Community Feedback</h2>
+        <div id="feedbackListContainer" class="feedback-list">
+          {% if feedbacks and feedbacks.length > 0 %}
+            {% for item in feedbacks %}
+              <article class="feedback-card">
+                <strong>{{ item.username }}</strong>
+                <p class="feedback-comment">{{ item.comment }}</p>
+              </article>
+            {% endfor %}
+          {% else %}
+            <p id="emptyFeedbackMsg">No feedback submitted yet. Be the first to share a comment!</p>
+          {% endif %}
+        </div>
+      </section>
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script>
+    (function () {
+      const form = document.getElementById("feedbackForm");
+      const submitBtn = document.getElementById("submitFeedbackBtn");
+      const alertArea = document.getElementById("feedbackAlertArea");
+      const listContainer = document.getElementById("feedbackListContainer");
+      const countEl = document.getElementById("feedbackCount");
+
+      if (!form || !window.fetch) return;
+
+      function showAlert(type, text) {
+        alertArea.innerHTML = "";
+        const p = document.createElement("p");
+        p.className = type === "success" ? "success-msg" : "error-msg";
+        p.textContent = text;
+        alertArea.appendChild(p);
+      }
+
+      function createFeedbackArticle(username, comment) {
+        const article = document.createElement("article");
+        article.className = "feedback-card";
+
+        const strong = document.createElement("strong");
+        strong.textContent = username;
+
+        const p = document.createElement("p");
+        p.className = "feedback-comment";
+        p.textContent = comment;
+
+        article.appendChild(strong);
+        article.appendChild(p);
+        return article;
+      }
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const usernameField = document.getElementById("usernameInput");
+        const commentField = document.getElementById("commentInput");
+
+        const payload = {
+          username: usernameField ? usernameField.value.trim() : "",
+          comment: commentField ? commentField.value.trim() : ""
+        };
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Submitting...";
+
+        try {
+          const response = await fetch("/submit-feedback", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Accept": "application/json",
+              "X-Requested-With": "XMLHttpRequest"
+            },
+            body: JSON.stringify(payload)
+          });
+
+          const data = await response.json();
+
+          if (!response.ok || !data.success) {
+            showAlert("error", data.errorMessage || "Could not submit feedback.");
+            return;
+          }
+
+          const emptyMsg = document.getElementById("emptyFeedbackMsg");
+          if (emptyMsg) {
+            emptyMsg.remove();
+          }
+
+          const newCard = createFeedbackArticle(data.feedback.username, data.feedback.comment);
+          listContainer.prepend(newCard);
+
+          if (countEl && typeof data.totalCount === "number") {
+            countEl.textContent = data.totalCount;
+          }
+
+          if (commentField) {
+            commentField.value = "";
+          }
+          if (usernameField && usernameField.type === "text") {
+            usernameField.value = "";
+          }
+
+          showAlert("success", `Thank you, ${data.submittedUser}! Your feedback has been submitted.`);
+        } catch (err) {
+          showAlert("error", "Network error while submitting feedback. Please try again.");
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Submit Feedback";
+        }
+      });
+    })();
+  </script>
+{% endblock %}

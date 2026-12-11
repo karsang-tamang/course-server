@@ -1,0 +1,45 @@
+{% extends "base.njk" %}
+
+{% block title %}Manager | Real Madrid{% endblock %}
+
+{% block content %}
+  <div class="page-layout-sidebar">
+    <aside class="sidebar-card">
+      <h2>Coaching Snapshot</h2>
+      <ul class="sidebar-meta-list">
+        <li><strong>Role:</strong> {{ manager.role }}</li>
+        <li><strong>Nationality:</strong> {{ manager.nationality }}</li>
+        <li><strong>Appointed:</strong> {{ manager.appointed }}</li>
+        <li><strong>Formation:</strong> {{ manager.formation }}</li>
+        <li><strong>Honours:</strong> {{ manager.honours | length if manager.honours else 0 }}</li>
+      </ul>
+    </aside>
+
+    <section class="profile-card">
+      <div class="profile-top">
+        <div class="profile-details">
+          <h2>{{ manager.name }}</h2>
+          <p><strong>Role:</strong> {{ manager.role }}</p>
+          <p><strong>Nationality:</strong> {{ manager.nationality }}</p>
+          <p><strong>Age:</strong> {{ manager.age }}</p>
+          <p><strong>Appointed:</strong> {{ manager.appointed }}</p>
+          <p><strong>Preferred Formation:</strong> {{ manager.formation }}</p>
+        </div>
+
+        <div class="profile-image-container">
+          <img src="{{ manager.image }}" alt="{{ manager.name }}">
+        </div>
+      </div>
+
+      <h3>Biography & Management Career</h3>
+      <p>{{ manager.biography }}</p>
+
+      <h3>Honours with Real Madrid</h3>
+      <ul class="manager-honours">
+        {% for honour in manager.honours %}
+          <li>🏆 {{ honour }}</li>
+        {% endfor %}
+      </ul>
+    </section>
+  </div>
+{% endblock %}
